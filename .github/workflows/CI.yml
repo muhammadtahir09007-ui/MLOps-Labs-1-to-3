@@ -56,3 +56,19 @@ jobs:
           docker tag ${{ secrets.DOCKERHUB_USERNAME }}/image-classifier:latest ${{ secrets.DOCKERHUB_USERNAME }}/image-classifier:${{ github.sha }}
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/image-classifier:latest
           docker push ${{ secrets.DOCKERHUB_USERNAME }}/image-classifier:${{ github.sha }}
+
+  deploy-backend:
+    needs: docker
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger backend deploy on Render
+        run: curl --fail -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+  deploy-gui:
+    needs: deploy-backend
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger GUI deploy on Render
+        run: curl --fail -X POST "${{ secrets.RENDER_GUI_DEPLOY_HOOK_URL }}"
